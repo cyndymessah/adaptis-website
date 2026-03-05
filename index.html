@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ADAPTIS Receivables – Smarter receivables management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:       #070f26;
+      --navy-mid:   #0d1a3a;
+      --navy-light: #122048;
+      --blue:       #19a3fc;
+      --blue-dim:   #0072bc;
+      --blue-pale:  #4fbcfd;
+      --white:      #ffffff;
+      --offwhite:   #f0f4f8;
+      --muted:      #8a9bbf;
+      --border:     rgba(25,163,252,0.18);
+      --border-lt:  rgba(255,255,255,0.1);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Noto Sans',sans-serif; background:var(--navy); color:var(--white); overflow-x:hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      background:rgba(7,15,38,0.95); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-inner {
+      max-width:1200px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 40px;
+    }
+    .nav-logo { font-family:'Noto Serif',serif; font-size:1.2rem; color:var(--white); text-decoration:none; line-height:1.2; }
+    .nav-logo span { color:var(--blue); display:block; font-size:0.6rem; letter-spacing:0.1em; font-family:'Noto Sans',sans-serif; font-weight:500; opacity:0.7; margin-top:1px; }
+    .nav-right { display:flex; align-items:center; gap:20px; }
+    .breadcrumb { font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:6px; }
+    .breadcrumb a { color:var(--muted); text-decoration:none; transition:color .2s; }
+    .breadcrumb a:hover { color:var(--white); }
+    .breadcrumb span { opacity:0.5; }
+    .btn-nav { background:var(--blue); color:var(--navy); padding:9px 22px; border-radius:4px; font-weight:600; font-size:0.85rem; text-decoration:none; transition:background .2s; white-space:nowrap; }
+    .btn-nav:hover { background:var(--blue-pale); }
+
+    /* ── WRAPPER ── */
+    .wrap { max-width:1200px; margin:0 auto; padding:0 40px; }
+
+    /* ── BANNER ── */
+    .banner {
+      min-height:100vh;
+      display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:60px;
+      padding:130px 40px 80px; max-width:1200px; margin:0 auto;
+      position:relative;
+    }
+    .banner-bg {
+      position:fixed; inset:0; z-index:-1;
+      background:var(--navy);
+    }
+    .banner-bg::after {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(ellipse 55% 65% at 75% 45%, rgba(25,163,252,0.08) 0%, transparent 65%);
+    }
+    .banner-grid-bg {
+      position:fixed; inset:0; z-index:-1; opacity:0.02;
+      background-image:linear-gradient(var(--blue) 1px,transparent 1px),linear-gradient(90deg,var(--blue) 1px,transparent 1px);
+      background-size:60px 60px;
+    }
+    .banner-breadcrumb { font-size:0.78rem; color:var(--muted); margin-bottom:20px; display:flex; align-items:center; gap:6px; }
+    .banner-breadcrumb a { color:var(--muted); text-decoration:none; }
+    .banner-breadcrumb a:hover { color:var(--white); }
+    .banner-breadcrumb span { opacity:0.4; }
+    h1 { font-family:'Noto Serif',serif; font-size:clamp(2.4rem,4vw,3.6rem); font-weight:400; line-height:1.15; margin-bottom:16px; animation:fadeUp .5s ease both; }
+    .banner-sub { font-family:'Noto Serif',serif; font-size:clamp(1.15rem,2vw,1.55rem); color:var(--blue-pale); line-height:1.4; margin-bottom:20px; animation:fadeUp .5s .1s ease both; }
+    .banner-desc { font-size:0.97rem; color:var(--muted); line-height:1.85; margin-bottom:36px; animation:fadeUp .5s .18s ease both; }
+    .banner-btns { display:flex; gap:12px; flex-wrap:wrap; animation:fadeUp .5s .26s ease both; }
+    .btn-primary { background:var(--blue); color:var(--navy); padding:13px 28px; border-radius:4px; font-weight:600; font-size:0.93rem; text-decoration:none; transition:background .2s,transform .15s; display:inline-block; }
+    .btn-primary:hover { background:var(--blue-pale); transform:translateY(-2px); }
+    .btn-ghost { border:1px solid rgba(255,255,255,0.25); color:var(--white); padding:13px 28px; border-radius:4px; font-weight:500; font-size:0.93rem; text-decoration:none; transition:border-color .2s,background .2s; }
+    .btn-ghost:hover { border-color:var(--blue); background:rgba(25,163,252,0.07); }
+    .banner-video {
+      border-radius:14px; overflow:hidden;
+      border:1px solid var(--border);
+      box-shadow:0 30px 70px rgba(0,0,0,0.5);
+      aspect-ratio:16/9; background:var(--navy-light);
+      display:flex; align-items:center; justify-content:center;
+      position:relative; cursor:pointer;
+      animation:fadeIn .7s .3s ease both;
+    }
+    .banner-video video { width:100%; height:100%; object-fit:cover; }
+    .video-overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+    .play-circle { width:60px; height:60px; border-radius:50%; background:var(--blue); display:flex; align-items:center; justify-content:center; font-size:1.2rem; padding-left:4px; transition:transform .2s,background .2s; }
+    .banner-video:hover .play-circle { transform:scale(1.1); background:var(--blue-pale); }
+    .video-lbl { font-size:0.8rem; color:var(--muted); }
+
+    /* ── SECTION BASE ── */
+    .section { padding:80px 0; }
+    .section-inner { max-width:1200px; margin:0 auto; padding:0 40px; }
+    .section-tag { font-size:0.75rem; font-weight:600; letter-spacing:0.07em; color:var(--blue); margin-bottom:10px; }
+    h2 { font-family:'Noto Serif',serif; font-size:clamp(1.6rem,2.6vw,2.2rem); font-weight:400; line-height:1.25; margin-bottom:12px; }
+    .section-sub { color:var(--muted); font-size:0.97rem; line-height:1.8; max-width:620px; margin-bottom:48px; }
+
+    /* ── KEY HIGHLIGHTS ── */
+    .highlights-section { background:var(--navy-mid); border-top:1px solid var(--border); }
+    .highlights-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .hl-card {
+      background:var(--navy); border:1px solid var(--border);
+      border-radius:10px; padding:28px 24px;
+      transition:border-color .25s, transform .25s;
+    }
+    .hl-card:hover { border-color:rgba(25,163,252,.45); transform:translateY(-4px); }
+    .hl-icon { font-size:1.6rem; margin-bottom:14px; }
+    .hl-title { font-weight:600; font-size:0.97rem; margin-bottom:8px; }
+    .hl-desc { color:var(--muted); font-size:0.88rem; line-height:1.7; }
+
+    /* ── SIMPLER WAY ── */
+    .simpler-section { background:var(--white); color:#0a1428; }
+    .simpler-section .section-tag { color:var(--blue-dim); }
+    .simpler-section h2 { color:#0a1428; }
+    .simpler-section .section-sub { color:#4a5568; max-width:760px; }
+    .simpler-body { font-size:0.97rem; color:#4a5568; line-height:1.8; max-width:760px; margin-bottom:40px; }
+    .logos-grid { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+    .logo-box {
+      background:var(--white); border:1px solid #dde3ee;
+      border-radius:8px; padding:12px 22px;
+      font-size:0.85rem; font-weight:700; color:#2d3748;
+      box-shadow:0 2px 6px rgba(0,0,0,0.06);
+      display:flex; align-items:center; gap:8px;
+    }
+    .logo-box.blue { border-color:rgba(0,114,188,.3); color:var(--blue-dim); }
+    .logo-box.orange { color:#e85d04; border-color:rgba(232,93,4,.2); }
+    .logo-box.red { color:#c0392b; border-color:rgba(192,57,43,.2); }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { background:var(--navy); }
+    .steps-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .step-card {
+      border-radius:10px; overflow:hidden;
+      border:1px solid var(--border);
+      background:var(--navy-mid);
+      transition:transform .25s, border-color .25s;
+    }
+    .step-card:hover { transform:translateY(-4px); border-color:rgba(25,163,252,.4); }
+    .step-img {
+      aspect-ratio:4/3; background:var(--navy-light);
+      display:flex; align-items:center; justify-content:center;
+      font-size:2.5rem; border-bottom:1px solid var(--border);
+    }
+    .step-body { padding:20px; }
+    .step-num-tag { font-size:0.72rem; font-weight:600; color:var(--blue); letter-spacing:0.06em; margin-bottom:8px; }
+    .step-title { font-weight:600; font-size:0.95rem; margin-bottom:8px; }
+    .step-desc { font-size:0.85rem; color:var(--muted); line-height:1.65; }
+
+    /* ── CHALLENGES ── */
+    .challenges-section { background:var(--navy-mid); border-top:1px solid var(--border); }
+    .challenges-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .ch-card {
+      border-radius:10px; overflow:hidden;
+      border:1px solid var(--border); background:var(--navy);
+      transition:transform .25s,border-color .25s;
+    }
+    .ch-card:hover { transform:translateY(-4px); border-color:rgba(25,163,252,.4); }
+    .ch-img {
+      aspect-ratio:16/9; background:var(--navy-light);
+      display:flex; align-items:center; justify-content:center;
+      font-size:3rem; border-bottom:1px solid var(--border);
+    }
+    .ch-body { padding:24px; }
+    .ch-title { font-weight:600; font-size:0.97rem; margin-bottom:10px; }
+    .ch-desc { font-size:0.87rem; color:var(--muted); line-height:1.7; }
+
+    /* ── RECON NIGHTMARE ── */
+    .recon-section { background:var(--navy); }
+    .recon-box {
+      background:linear-gradient(135deg, var(--navy-light), var(--navy-mid));
+      border:1px solid var(--border); border-radius:14px;
+      padding:60px 52px; max-width:780px;
+    }
+    .recon-box .section-tag { color:var(--blue); }
+    .recon-box h2 { margin-bottom:16px; }
+    .recon-box p { color:var(--muted); font-size:0.97rem; line-height:1.8; }
+    .recon-box p+p { margin-top:12px; }
+
+    /* ── RESULTS ── */
+    .results-section { background:var(--navy-mid); border-top:1px solid var(--border); }
+    .results-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .result-card {
+      background:var(--navy); border:1px solid var(--border);
+      border-radius:12px; padding:40px 20px; text-align:center;
+      transition:border-color .25s, transform .25s;
+    }
+    .result-card:hover { border-color:rgba(25,163,252,.45); transform:translateY(-4px); }
+    .result-num { font-family:'Noto Serif',serif; font-size:3rem; color:var(--blue); margin-bottom:10px; line-height:1; }
+    .result-label { font-size:0.87rem; color:var(--muted); line-height:1.55; }
+
+    /* ── WHO IT'S FOR ── */
+    .who-section { background:var(--navy); border-top:1px solid var(--border); }
+    .who-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .who-card {
+      border-radius:10px; overflow:hidden;
+      border:1px solid var(--border); background:var(--navy-mid);
+      transition:transform .25s, border-color .25s;
+    }
+    .who-card:hover { transform:translateY(-4px); border-color:rgba(25,163,252,.4); }
+    .who-img {
+      aspect-ratio:16/9; background:var(--navy-light);
+      display:flex; align-items:center; justify-content:center;
+      font-size:3rem; border-bottom:1px solid var(--border);
+    }
+    .who-body { padding:24px; }
+    .who-title { font-weight:600; font-size:0.97rem; margin-bottom:8px; }
+    .who-desc { font-size:0.87rem; color:var(--muted); line-height:1.65; }
+
+    /* ── CONTACT ── */
+    .contact-section { background:var(--navy-mid); border-top:1px solid var(--border); }
+    .contact-inner { max-width:1200px; margin:0 auto; padding:80px 40px; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+    .contact-left h2 { margin-bottom:14px; }
+    .contact-left p { color:var(--muted); font-size:0.95rem; line-height:1.8; }
+    .contact-form { display:flex; flex-direction:column; gap:14px; }
+    .form-row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .fgroup { display:flex; flex-direction:column; gap:6px; }
+    .fgroup label { font-size:0.8rem; color:var(--muted); font-weight:500; }
+    .fgroup input, .fgroup select {
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12);
+      border-radius:6px; padding:12px 14px; color:var(--white);
+      font-family:'Noto Sans',sans-serif; font-size:0.92rem; outline:none;
+      transition:border-color .2s; width:100%;
+    }
+    .fgroup input::placeholder { color:rgba(138,155,191,0.55); }
+    .fgroup input:focus,.fgroup select:focus { border-color:var(--blue); }
+    .fgroup select option { background:var(--navy-mid); }
+    .erp-section-label { font-size:0.88rem; font-weight:500; color:var(--white); margin-bottom:2px; }
+    .erp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .erp-radio { display:none; }
+    .erp-radio+label {
+      display:flex; align-items:center; justify-content:center; text-align:center;
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);
+      border-radius:6px; padding:11px 8px; font-size:0.82rem; color:var(--muted);
+      cursor:pointer; transition:border-color .2s,color .2s,background .2s;
+    }
+    .erp-radio:checked+label { border-color:var(--blue); color:var(--blue-pale); background:rgba(25,163,252,0.08); }
+    .consent { font-size:0.77rem; color:var(--muted); line-height:1.65; }
+    .consent a { color:var(--blue); text-decoration:none; }
+    .contact-form button {
+      background:var(--blue); color:var(--navy); border:none;
+      padding:14px; border-radius:6px; font-weight:700; font-size:0.97rem;
+      cursor:pointer; font-family:'Noto Sans',sans-serif; transition:background .2s;
+    }
+    .contact-form-wrap { width:100%; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background:linear-gradient(135deg, var(--navy-light) 0%, var(--navy-mid) 100%);
+      border-top:1px solid var(--border);
+      padding:70px 40px; text-align:center;
+    }
+    .cta-banner h2 { max-width:620px; margin:0 auto 14px; }
+    .cta-banner p { color:var(--muted); font-size:0.97rem; margin-bottom:32px; }
+    .cta-banner .btn-primary { display:inline-block; }
+
+    /* ── FOOTER ── */
+    footer { background:#040a18; padding:40px 40px 24px; border-top:1px solid var(--border); }
+    .footer-inner { max-width:1200px; margin:0 auto; }
+    .footer-logo { font-family:'Noto Serif',serif; font-size:1.1rem; color:var(--white); margin-bottom:6px; }
+    .footer-logo span { color:var(--blue); display:block; font-size:0.6rem; letter-spacing:0.1em; font-family:'Noto Sans',sans-serif; font-weight:500; opacity:.7; margin-top:1px; }
+    .footer-brand p { color:var(--muted); font-size:0.83rem; line-height:1.65; max-width:300px; margin-bottom:28px; }
+    .footer-bottom { border-top:1px solid var(--border); padding-top:20px; display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--muted); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:960px) {
+      .nav-inner { padding:14px 20px; }
+      .breadcrumb { display:none; }
+      .banner { grid-template-columns:1fr; padding:110px 20px 60px; gap:40px; }
+      .banner-video { display:none; }
+      .section-inner { padding:0 20px; }
+      .section { padding:56px 0; }
+      .highlights-grid,.steps-grid,.challenges-grid,.results-grid,.who-grid { grid-template-columns:1fr 1fr; }
+      .contact-inner { grid-template-columns:1fr; padding:56px 20px; gap:44px; }
+      .cta-banner { padding:56px 20px; }
+      footer { padding:36px 20px 20px; }
+      .footer-bottom { flex-direction:column; gap:8px; text-align:center; }
+    }
+    @media(max-width:600px) {
+      .highlights-grid,.steps-grid,.challenges-grid,.results-grid,.who-grid { grid-template-columns:1fr; }
+      .form-row2 { grid-template-columns:1fr; }
+      .erp-grid { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="banner-bg"></div>
+<div class="banner-grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">ADAPTIS Enterprise<span>by NTT DATA</span></a>
+    <div class="nav-right">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a><span>/</span>
+        <a href="index.html">Products</a><span>/</span>
+        <span style="color:var(--white)">Receivables</span>
+      </div>
+      <a href="#contact" class="btn-nav">Book a demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- BANNER -->
+<div class="banner">
+  <div class="banner-text">
+    <div class="banner-breadcrumb">
+      <a href="index.html">Home</a><span>/</span>
+      <a href="index.html">Enterprise</a><span>/</span>
+      <span style="color:var(--white)">Receivables</span>
+    </div>
+    <h1>ADAPTIS Receivables</h1>
+    <div class="banner-sub">Smarter receivables management, from invoice to reconciliation</div>
+    <p class="banner-desc">Simplify how you track, collect, and reconcile receivables with an end-to-end solution designed to help businesses get paid faster, reduce manual effort, and improve cash flow — without changing how your buyers pay.</p>
+    <div class="banner-btns">
+      <a href="#contact" class="btn-primary">Book a demo</a>
+      <a href="#recon" class="btn-ghost">I'm an enterprise</a>
+    </div>
+  </div>
+  <div class="banner-video" onclick="this.querySelector('.video-overlay').style.display='none'; this.querySelector('video').style.display='block'; this.querySelector('video').play();">
+    <video preload="none" controls style="display:none;">
+      <source src="your-video.mp4" type="video/mp4"/>
+    </video>
+    <div class="video-overlay">
+      <div class="play-circle">▶</div>
+      <div class="video-lbl">Watch product overview</div>
+    </div>
+  </div>
+</div>
+
+<!-- KEY HIGHLIGHTS -->
+<div class="section highlights-section">
+  <div class="section-inner">
+    <div class="section-tag">Key highlights</div>
+    <div class="highlights-grid">
+      <div class="hl-card">
+        <div class="hl-icon">🔗</div>
+        <div class="hl-title">End-to-end coverage</div>
+        <div class="hl-desc">AI-powered capabilities spanning invoicing, payments, and reconciliation.</div>
+      </div>
+      <div class="hl-card">
+        <div class="hl-icon">🏢</div>
+        <div class="hl-title">Enterprise-ready</div>
+        <div class="hl-desc">Turnkey solution built on proven enterprise-grade development.</div>
+      </div>
+      <div class="hl-card">
+        <div class="hl-icon">⚙️</div>
+        <div class="hl-title">Seamlessly integrated</div>
+        <div class="hl-desc">Works with leading ERP and accounting systems, including SAP, Oracle, and more.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- A SIMPLER WAY -->
+<div class="section simpler-section">
+  <div class="section-inner">
+    <h2>A simpler way to pay and get paid</h2>
+    <p class="simpler-body">ADAPTIS Receivables gives businesses more control over how they collect payments, while offering buyers the flexibility to pay the way they prefer. By combining invoicing, payment acceptance, and reconciliation into one connected flow, businesses can reduce friction, improve visibility, and accelerate cash flow.</p>
+    <p class="simpler-body" style="margin-top:-24px; margin-bottom:36px;">Supports multiple payment methods, including online banking, cards, eWallets, and real-time payments, powered by the ADAPTIS Payment Gateway.</p>
+    <div class="logos-grid">
+      <div class="logo-box blue">FPX</div>
+      <div class="logo-box" style="color:#e11d48;border-color:rgba(225,29,72,.2);">DuitNow</div>
+      <div class="logo-box blue">VISA</div>
+      <div class="logo-box red">Mastercard</div>
+      <div class="logo-box" style="color:#1a56db;border-color:rgba(26,86,219,.2);">NETS</div>
+      <div class="logo-box orange">UnionPay</div>
+      <div class="logo-box" style="color:#0070ba;border-color:rgba(0,112,186,.2);">American Express</div>
+      <div class="logo-box" style="color:#003087;border-color:rgba(0,48,135,.2);">JCB</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section how-section">
+  <div class="section-inner">
+    <div class="section-tag">How it works</div>
+    <h2>One connected receivables journey.</h2>
+    <p class="section-sub">ADAPTIS Receivables connects your existing systems, buyers, and payment channels into one seamless receivables journey.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-img">🗂️</div>
+        <div class="step-body">
+          <div class="step-num-tag">Step 1</div>
+          <div class="step-title">Fetch verified invoices</div>
+          <div class="step-desc">Invoices, credit notes, and debit notes are securely retrieved from your ERP or accounting system, ensuring accurate and up-to-date data.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-img">📨</div>
+        <div class="step-body">
+          <div class="step-num-tag">Step 2</div>
+          <div class="step-title">Present to buyers</div>
+          <div class="step-desc">Buyers receive invoices via email, WhatsApp, or secure payment links, with clear visibility of outstanding amounts and applicable deductions.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-img">💳</div>
+        <div class="step-body">
+          <div class="step-num-tag">Step 3</div>
+          <div class="step-title">Flexible payment options</div>
+          <div class="step-desc">Buyers pay using their preferred payment methods, without any system changes on their end.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-img">✅</div>
+        <div class="step-body">
+          <div class="step-num-tag">Step 4</div>
+          <div class="step-title">Automatic payment updates</div>
+          <div class="step-desc">Payment status and reconciliation results are automatically written back into your ERP or accounting system, closing the loop.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLENGES -->
+<div class="section challenges-section">
+  <div class="section-inner">
+    <div class="section-tag">Built for real-world receivables challenges</div>
+    <h2>The hard parts, made easy.</h2>
+    <p class="section-sub">Every feature in ADAPTIS Receivables was designed around the problems finance teams face every day.</p>
+    <div class="challenges-grid">
+      <div class="ch-card">
+        <div class="ch-img">📱</div>
+        <div class="ch-body">
+          <div class="ch-title">Polite payment reminders, made easy</div>
+          <div class="ch-desc">Send request-to-pay links directly to buyers via email or WhatsApp, helping nudge payments without manual follow-ups or friction.</div>
+        </div>
+      </div>
+      <div class="ch-card">
+        <div class="ch-img">🤖</div>
+        <div class="ch-body">
+          <div class="ch-title">Automatic reconciliation at scale</div>
+          <div class="ch-desc">Payment advice can be submitted via standard channels such as email. AI intelligently matches invoices, payments, and deductions, even in high-volume, complex environments.</div>
+        </div>
+      </div>
+      <div class="ch-card">
+        <div class="ch-img">📋</div>
+        <div class="ch-body">
+          <div class="ch-title">Deductions, simplified</div>
+          <div class="ch-desc">Credit and debit note deductions are automatically identified and applied, eliminating the need to manually search for outstanding adjustments.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECONCILIATION NIGHTMARE -->
+<div class="section recon-section" id="recon">
+  <div class="section-inner">
+    <div class="recon-box">
+      <div class="section-tag">Facing reconciliation nightmares?</div>
+      <h2>Stop reconciling manually.<br/>Start closing the books faster.</h2>
+      <p>If your team spends hours every month reconciling payment advice, invoices, and deductions, ADAPTIS Receivables helps you automate reconciliation without changing your buyers' behaviour.</p>
+      <p>Whether you're working with large enterprises or mid-market buyers, the solution adapts to existing processes and systems.</p>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="section results-section">
+  <div class="section-inner">
+    <div class="section-tag">Results that matter for your business</div>
+    <h2>Numbers that speak for themselves.</h2>
+    <p class="section-sub">Businesses using ADAPTIS Receivables see measurable improvements across the entire receivables cycle.</p>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-num">92%</div>
+        <div class="result-label">Faster collection cycles achieved</div>
+      </div>
+      <div class="result-card">
+        <div class="result-num">50%</div>
+        <div class="result-label">Shorter collection cycles on average</div>
+      </div>
+      <div class="result-card">
+        <div class="result-num">95%</div>
+        <div class="result-label">Of receivables operations automated</div>
+      </div>
+      <div class="result-card">
+        <div class="result-num">30%</div>
+        <div class="result-label">Reduction in operational costs delivered</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WHO IT'S FOR -->
+<div class="section who-section">
+  <div class="section-inner">
+    <div class="section-tag">Who it's for</div>
+    <h2>Built for teams that mean business.</h2>
+    <p class="section-sub">ADAPTIS Receivables is designed for organisations where receivables complexity is a daily reality.</p>
+    <div class="who-grid">
+      <div class="who-card">
+        <div class="who-img">🏭</div>
+        <div class="who-body">
+          <div class="who-title">Enterprises</div>
+          <div class="who-desc">Managing high invoice volumes and complex buyer relationships across multiple entities or geographies.</div>
+        </div>
+      </div>
+      <div class="who-card">
+        <div class="who-img">📈</div>
+        <div class="who-body">
+          <div class="who-title">Mid-market businesses</div>
+          <div class="who-desc">Outgrowing manual AR processes and ready for a scalable, automated receivables solution.</div>
+        </div>
+      </div>
+      <div class="who-card">
+        <div class="who-img">🏗️</div>
+        <div class="who-body">
+          <div class="who-title">Key industries</div>
+          <div class="who-desc">Manufacturing, distribution, wholesale, and services — sectors where payment cycle efficiency directly impacts growth.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT FORM -->
+<div class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <div class="section-tag">Get in touch</div>
+      <h2>Let's discuss your receivables challenges and goals</h2>
+      <p>Fill in the form and our team will be in touch within one business day.</p>
+    </div>
+    <form class="contact-form" action="https://formspree.io/f/xnjgajlz" method="POST" onsubmit="handleSubmit(event)">
+      <div class="form-row2">
+        <div class="fgroup">
+          <label>Full name</label>
+          <input type="text" name="Full name" placeholder="Enter your full name" required/>
+        </div>
+        <div class="fgroup">
+          <label>Phone number</label>
+          <input type="tel" name="Phone number" placeholder="MY +60 12 345 6789"/>
+        </div>
+      </div>
+      <div class="fgroup">
+        <label>Email address</label>
+        <input type="email" name="email" placeholder="Enter your email address" required/>
+      </div>
+      <div class="fgroup">
+        <label>Company name</label>
+        <input type="text" name="Company name" placeholder="Enter your company name" required/>
+      </div>
+      <div class="fgroup">
+        <label>Role / job title</label>
+        <input type="text" name="Role / job title" placeholder="Enter your job title"/>
+      </div>
+      <div class="fgroup">
+        <div class="erp-section-label">Which ERP or accounting software are you using?</div>
+        <div class="erp-grid" style="margin-top:8px;">
+          <input type="radio" name="ERP software" id="e1" value="AutoCount" class="erp-radio"/>
+          <label for="e1">AutoCount</label>
+          <input type="radio" name="ERP software" id="e2" value="SAP" class="erp-radio"/>
+          <label for="e2">SAP</label>
+          <input type="radio" name="ERP software" id="e3" value="Oracle" class="erp-radio"/>
+          <label for="e3">Oracle</label>
+          <input type="radio" name="ERP software" id="e4" value="Not sure" class="erp-radio"/>
+          <label for="e4">Not sure</label>
+        </div>
+      </div>
+      <p class="consent">By submitting this form, I consent to NTT DATA Payment Services sending me marketing communications and processing my personal information in accordance with the <a href="#">Privacy Policy</a>.</p>
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+</div>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div class="section-tag" style="text-align:center;">Discover the future of payments with ADAPTIS</div>
+  <h2>Your commerce partner, built for what's next.</h2>
+  <p>Talk to our experts today and discover the best solution for your business.</p>
+  <a href="#contact" class="btn-primary">Contact us</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">ADAPTIS Enterprise<span>by NTT DATA</span></div>
+      <p>Smart payment solutions helping businesses across the region move money faster and more efficiently.</p>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 NTT DATA Payment Services. All rights reserved.</span>
+      <span>adaptisreceivables.com</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('button');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    const data = new FormData(form);
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: data,
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (response.ok) {
+      btn.textContent = '✓ Submitted — we\'ll be in touch soon.';
+      btn.style.background = '#0d8a3d';
+      form.reset();
+    } else {
+      btn.textContent = 'Something went wrong. Please try again.';
+      btn.style.background = '#c0392b';
+      btn.disabled = false;
+    }
+  }
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.hl-card,.step-card,.ch-card,.result-card,.who-card').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(22px)';
+    el.style.transition = `opacity 0.5s ${i * 0.07}s ease, transform 0.5s ${i * 0.07}s ease`;
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
