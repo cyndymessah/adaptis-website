@@ -123,14 +123,10 @@
     .logos-grid { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
     .logo-box {
       background:var(--white); border:1px solid #dde3ee;
-      border-radius:8px; padding:12px 22px;
-      font-size:0.85rem; font-weight:700; color:#2d3748;
+      border-radius:8px; padding:10px 14px;
       box-shadow:0 2px 6px rgba(0,0,0,0.06);
-      display:flex; align-items:center; gap:8px;
+      display:flex; align-items:center; justify-content:center;
     }
-    .logo-box.blue { border-color:rgba(0,114,188,.3); color:var(--blue-dim); }
-    .logo-box.orange { color:#e85d04; border-color:rgba(232,93,4,.2); }
-    .logo-box.red { color:#c0392b; border-color:rgba(192,57,43,.2); }
 
     /* ── HOW IT WORKS ── */
     .how-section { background:var(--navy); }
@@ -369,14 +365,78 @@
     <p class="simpler-body">ADAPTIS Receivables gives businesses more control over how they collect payments, while offering buyers the flexibility to pay the way they prefer. By combining invoicing, payment acceptance, and reconciliation into one connected flow, businesses can reduce friction, improve visibility, and accelerate cash flow.</p>
     <p class="simpler-body" style="margin-top:-24px; margin-bottom:36px;">Supports multiple payment methods, including online banking, cards, eWallets, and real-time payments, powered by the ADAPTIS Payment Gateway.</p>
     <div class="logos-grid">
-      <div class="logo-box blue">FPX</div>
-      <div class="logo-box" style="color:#e11d48;border-color:rgba(225,29,72,.2);">DuitNow</div>
-      <div class="logo-box blue">VISA</div>
-      <div class="logo-box red">Mastercard</div>
-      <div class="logo-box" style="color:#1a56db;border-color:rgba(26,86,219,.2);">NETS</div>
-      <div class="logo-box orange">UnionPay</div>
-      <div class="logo-box" style="color:#0070ba;border-color:rgba(0,112,186,.2);">American Express</div>
-      <div class="logo-box" style="color:#003087;border-color:rgba(0,48,135,.2);">JCB</div>
+      <!-- FPX -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="68" height="38" viewBox="0 0 68 38" aria-label="FPX">
+          <rect width="68" height="38" rx="5" fill="#002868"/>
+          <text x="34" y="26" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-size="17" font-weight="900" fill="#ffffff" letter-spacing="1.5">FPX</text>
+        </svg>
+      </div>
+      <!-- DuitNow -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="86" height="38" viewBox="0 0 86 38" aria-label="DuitNow">
+          <rect width="86" height="38" rx="5" fill="#E3003C"/>
+          <text x="43" y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff" letter-spacing="0.3">DuitNow</text>
+        </svg>
+      </div>
+      <!-- Visa -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="68" height="38" viewBox="0 0 68 38" aria-label="Visa">
+          <rect width="68" height="38" rx="5" fill="#f8f9fa"/>
+          <text x="34" y="28" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-size="23" font-weight="900" fill="#1A1F71" font-style="italic" letter-spacing="-1">VISA</text>
+        </svg>
+      </div>
+      <!-- Mastercard -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="68" height="38" viewBox="0 0 68 38" aria-label="Mastercard">
+          <rect width="68" height="38" rx="5" fill="#f8f9fa"/>
+          <defs>
+            <clipPath id="mc-clip">
+              <circle cx="27" cy="19" r="13"/>
+            </clipPath>
+          </defs>
+          <circle cx="27" cy="19" r="13" fill="#EB001B"/>
+          <circle cx="41" cy="19" r="13" fill="#F79E1B"/>
+          <circle cx="41" cy="19" r="13" fill="#FF5F00" clip-path="url(#mc-clip)"/>
+        </svg>
+      </div>
+      <!-- NETS -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="72" height="38" viewBox="0 0 72 38" aria-label="NETS">
+          <rect width="72" height="38" rx="5" fill="#0033A0"/>
+          <text x="36" y="25" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-size="15" font-weight="900" fill="#ffffff" letter-spacing="2">NETS</text>
+        </svg>
+      </div>
+      <!-- UnionPay -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="68" height="38" viewBox="0 0 68 38" aria-label="UnionPay">
+          <rect x="1" y="1" width="24" height="36" rx="5" fill="#e60012"/>
+          <rect x="21" y="1" width="26" height="36" rx="5" fill="#00447c"/>
+          <rect x="43" y="1" width="24" height="36" rx="5" fill="#007b40"/>
+          <text x="13" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="white">银</text>
+          <text x="34" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="white">联</text>
+        </svg>
+      </div>
+      <!-- American Express -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="82" height="38" viewBox="0 0 82 38" aria-label="American Express">
+          <rect width="82" height="38" rx="5" fill="#016FD0"/>
+          <text x="41" y="15" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#ffffff" letter-spacing="0.8">AMERICAN</text>
+          <text x="41" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" font-weight="700" fill="#ffffff" letter-spacing="0.8">EXPRESS</text>
+        </svg>
+      </div>
+      <!-- JCB -->
+      <div class="logo-box">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="38" viewBox="0 0 64 38" aria-label="JCB">
+          <rect width="64" height="38" rx="5" fill="#f8f9fa"/>
+          <rect x="4" y="4" width="17" height="30" rx="5" fill="#003087"/>
+          <rect x="23" y="4" width="17" height="30" rx="5" fill="#cc0000"/>
+          <rect x="42" y="4" width="17" height="30" rx="5" fill="#007940"/>
+          <text x="12.5" y="24" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-size="13" font-weight="900" fill="white">J</text>
+          <text x="31.5" y="24" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-size="13" font-weight="900" fill="white">C</text>
+          <text x="50.5" y="24" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-size="13" font-weight="900" fill="white">B</text>
+        </svg>
+      </div>
     </div>
   </div>
 </div>
